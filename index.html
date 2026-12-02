@@ -175,7 +175,7 @@
         /* Top Scanner Controls Bar */
         .scanner-top-bar {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
             gap: 12px;
             background: var(--panel-bg);
             padding: 14px;
@@ -240,10 +240,78 @@
             transform: translateY(0);
         }
 
+        .scan-action-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-ip {
+            background: linear-gradient(135deg, #00a8ff, #0284c7);
+            box-shadow: 0 4px 12px rgba(0, 168, 255, 0.35);
+            height: 42px;
+            padding: 0 14px;
+            flex-shrink: 0;
+        }
+
         .btn-scan {
             background: linear-gradient(135deg, #10b981, #059669);
             box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
             height: 42px;
+            flex: 1;
+        }
+
+        /* Collapsible IP Configuration Drawer */
+        .ip-drawer {
+            display: none;
+            background: linear-gradient(135deg, rgba(0, 168, 255, 0.14), rgba(16, 185, 129, 0.1));
+            border: 1px solid var(--accent-blue);
+            border-radius: 16px;
+            padding: 16px;
+            flex-direction: column;
+            gap: 12px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .ip-drawer.open {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ip-drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .ip-drawer-header h4 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-bright);
+        }
+
+        .ip-status-pill {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-green);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+        }
+
+        .ip-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            align-items: end;
         }
 
         /* Middle Workspace */
@@ -529,7 +597,7 @@
             padding: 0;
         }
 
-        /* Dedicated Bottom Printer & Print Hub Station */
+        /* Dedicated Bottom Printer & Print Hub Card */
         .printer-station-card {
             background: linear-gradient(135deg, rgba(0, 168, 255, 0.12), rgba(16, 185, 129, 0.12));
             border: 1px solid rgba(0, 168, 255, 0.35);
@@ -542,8 +610,8 @@
         }
 
         .printer-visual {
-            width: 125px;
-            min-height: 130px;
+            width: 135px;
+            min-height: 140px;
             border-radius: 16px;
             background: var(--control-bg);
             border: 1px solid var(--glass-border);
@@ -558,8 +626,8 @@
         }
 
         .printer-visual svg {
-            width: 66px;
-            height: 66px;
+            width: 72px;
+            height: 72px;
         }
 
         .printer-visual .hub-tag {
@@ -636,71 +704,4 @@
         }
 
         .print-actions-row {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .btn-print-main {
-            background: linear-gradient(135deg, #00a8ff, #0284c7);
-            box-shadow: 0 4px 15px rgba(0, 168, 255, 0.35);
-            padding: 11px 18px;
-            font-size: 13px;
-        }
-
-        .btn-print-all {
-            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.35);
-            padding: 11px 18px;
-            font-size: 13px;
-        }
-
-        #file-input {
-            display: none;
-        }
-
-        /* Print Media Styles */
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            #print-sheet-container, #print-sheet-container * {
-                visibility: visible;
-            }
-            #print-sheet-container {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: #fff;
-            }
-            .print-page-sheet {
-                width: 100%;
-                min-height: 98vh;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                page-break-after: always;
-                gap: 8px;
-                padding: 6px;
-            }
-            .print-page-img {
-                max-width: 100%;
-                max-height: 96vh;
-                object-fit: contain;
-                display: block;
-            }
-            .booklet-half-img {
-                width: 49%;
-                max-height: 95vh;
-                object-fit: contain;
-                display: block;
-            }
-        }
-    </style>
-</head>
-<body>
-
-<div class="scanner-container">
-    <!-- Top Header with Circular DiGi Logo, Title, Live Clock & Day/Night Switch -->
-    <header class="
+            display: fle
