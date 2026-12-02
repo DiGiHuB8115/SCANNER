@@ -704,4 +704,1079 @@
         }
 
         .print-actions-row {
-            display: fle
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-print-main {
+            background: linear-gradient(135deg, #00a8ff, #0284c7);
+            box-shadow: 0 4px 15px rgba(0, 168, 255, 0.35);
+            padding: 11px 18px;
+            font-size: 13px;
+        }
+
+        .btn-print-all {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.35);
+            padding: 11px 18px;
+            font-size: 13px;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        /* Print Media Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-sheet-container, #print-sheet-container * {
+                visibility: visible;
+            }
+            #print-sheet-container {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #fff;
+            }
+            .print-page-sheet {
+                width: 100%;
+                min-height: 98vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                page-break-after: always;
+                gap: 8px;
+                padding: 6px;
+            }
+            .print-page-img {
+                max-width: 100%;
+                max-height: 96vh;
+                object-fit: contain;
+                display: block;
+            }
+            .booklet-half-img {
+                width: 49%;
+                max-height: 95vh;
+                object-fit: contain;
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="scanner-container">
+    <!-- Top Header with Circular DiGi Logo, Title, Live Clock & Day/Night Switch -->
+    <header class="main-header">
+        <div class="branding">
+            <div class="logo-circle" title="DiGi Logo">
+                <img src="https://i.imgur.com/GLqbAYC.png" alt="DiGi" onerror="this.style.display='none'; this.parentElement.innerText='DiGi';">
+            </div>
+            <div class="title-group">
+                <h1>DiGi SCANNER</h1>
+                <span>PRO 2.0</span>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div class="datetime-box" id="datetime-display">📅 --/--/---- | 🕒 --:--:--</div>
+            <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">☀️ Day</button>
+        </div>
+    </header>
+
+    <!-- Top Scanner Controls -->
+    <div class="scanner-top-bar">
+        <div class="control-item">
+            <label for="source-select">1. Scan Source</label>
+            <select id="source-select">
+                <option value="Flatbed Glass" selected>Flatbed Glass (Default)</option>
+                <option value="ADF Feeder">ADF Feeder (One-Sided)</option>
+                <option value="ADF Duplex">ADF Duplex (Two-Sided)</option>
+            </select>
+        </div>
+
+        <div class="control-item">
+            <label for="paper-select">2. Paper Size</label>
+            <select id="paper-select" onchange="syncPaperSize('top')">
+                <option value="A4" selected>A4 (210 × 297 mm)</option>
+                <option value="Letter">Letter (8.5 × 11 in)</option>
+                <option value="Legal">Legal (8.5 × 14 in)</option>
+                <option value="A3">A3 (297 × 420 mm)</option>
+                <option value="ID">ID Card / Photo</option>
+                <option value="Auto">Auto Detect</option>
+            </select>
+        </div>
+
+        <div class="control-item">
+            <label for="dpi-select">3. Resolution (DPI)</label>
+            <select id="dpi-select" onchange="onDpiChange()">
+                <option value="72">72 DPI (Web)</option>
+                <option value="150">150 DPI (Draft)</option>
+                <option value="200">200 DPI (Standard)</option>
+                <option value="300" selected>300 DPI (Default)</option>
+                <option value="600">600 DPI (High Quality)</option>
+                <option value="1200">1200 DPI (Ultra HD)</option>
+            </select>
+        </div>
+
+        <div class="scan-action-group">
+            <button class="btn btn-ip" id="ip-toggle-btn" onclick="toggleIpDrawer()" title="Printer IP Settings & Sync">🌐 IP</button>
+            <button class="btn btn-scan" onclick="scanViaPrinterIp()">🖨️ SCAN PAGE</button>
+        </div>
+    </div>
+
+    <!-- Collapsible IP Address & Printer Sync Panel -->
+    <div class="ip-drawer" id="ip-drawer">
+        <div class="ip-drawer-header">
+            <h4>🌐 Network Scanner & Printer IP Setup</h4>
+            <span class="ip-status-pill" id="ip-status-pill">Active: Canon imageRUNNER C3326</span>
+        </div>
+
+        <div class="ip-grid">
+            <div class="control-item">
+                <label for="ip-printer-profile">Select Scanner / Printer</label>
+                <select id="ip-printer-profile" onchange="onIpProfileChange()">
+                    <option value="default_c3326" selected>Canon imageRUNNER C3326 (Default)</option>
+                    <option value="custom_printer">➕ Other Network Printer (Custom IP)</option>
+                </select>
+            </div>
+
+            <div class="control-item">
+                <label for="default-ip-input">Default Printer IP (Canon iR C3326)</label>
+                <input type="text" id="default-ip-input" placeholder="e.g. 192.168.1.50" value="192.168.1.50">
+            </div>
+
+            <div class="control-item" id="custom-ip-group" style="display: none;">
+                <label for="custom-ip-input">Other Printer IP Address</label>
+                <input type="text" id="custom-ip-input" placeholder="e.g. 192.168.1.105">
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-green" onclick="syncAndSaveIp()">🔄 Sync & Save IP</button>
+                <button class="btn btn-blue" onclick="openPrinterWebPortal()">🔗 Open Scanner UI</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Middle Preview & Editing Sidebar -->
+    <div class="workspace">
+        <div class="preview-column">
+            <!-- Easy Page Navigation Controls -->
+            <div class="page-nav-bar">
+                <button class="nav-btn" id="prev-page-btn" onclick="navigatePage(-1)" disabled>◀ Previous</button>
+                <span style="font-size: 13px; font-weight: 700; color: var(--text-bright);" id="page-indicator">Page 0 of 0</span>
+                <button class="nav-btn" id="next-page-btn" onclick="navigatePage(1)" disabled>Next ▶</button>
+            </div>
+
+            <div class="preview-stage">
+                <div class="placeholder-msg" id="placeholder-msg">
+                    മുകളിൽ <b>🌐 IP</b> ക്ലിക്ക് ചെയ്ത് പ്രിന്റർ IP സെറ്റ് ചെയ്ത ശേഷം <b>SCAN PAGE</b> അമർത്തുക.<br>
+                    ഫയലുകൾ നേരിട്ട് ചേർക്കാൻ താഴെ ഇടതുവശത്തുള്ള <b>+</b> ബട്ടൺ ഉപയോഗിക്കുക.
+                </div>
+                <canvas id="main-canvas"></canvas>
+            </div>
+        </div>
+
+        <div class="tools-sidebar">
+            <div class="sidebar-title">Page Adjustments</div>
+
+            <!-- Rotate Buttons -->
+            <div class="tool-group">
+                <label>Rotate Document</label>
+                <div class="btn-row">
+                    <button class="btn btn-blue" onclick="rotateActive(-90)">↺ Left 90°</button>
+                    <button class="btn btn-purple" onclick="rotateActive(90)">↻ Right 90°</button>
+                </div>
+            </div>
+
+            <!-- Deskew / Tilt -->
+            <div class="tool-group">
+                <label><span>Deskew / Tilt (ചരിവ്)</span> <span id="tilt-label">0°</span></label>
+                <input type="range" id="tilt-slider" min="-15" max="15" step="0.5" value="0" oninput="updateTilt(this.value)">
+            </div>
+
+            <!-- Crop Edges -->
+            <div class="tool-group">
+                <label><span>Crop Margins</span> <span id="crop-label">0%</span></label>
+                <input type="range" id="crop-slider" min="0" max="25" step="1" value="0" oninput="updateCrop(this.value)">
+            </div>
+
+            <!-- Reset Current Page Edits -->
+            <button class="btn btn-amber" style="padding: 7px; font-size: 12px;" onclick="resetCurrentEdits()">⟲ Reset Adjustments</button>
+
+            <!-- Target File Size & Export Options (JPG & PDF) -->
+            <div class="sidebar-title" style="margin-top: 4px;">Export & File Size</div>
+            <div class="export-box">
+                <div class="stat-line">
+                    <span>Current Est. Size:</span>
+                    <span class="stat-val" id="size-counter">-- KB</span>
+                </div>
+
+                <label style="font-size: 11.5px; font-weight: 600;">Target Max Size (Optional):</label>
+                <div class="size-input-row">
+                    <input type="number" id="target-size-input" placeholder="Auto (e.g. 200)" min="10">
+                    <select id="target-unit-select">
+                        <option value="KB" selected>KB</option>
+                        <option value="MB">MB</option>
+                    </select>
+                </div>
+
+                <div class="btn-row" style="margin-top: 4px;">
+                    <button class="btn btn-green" onclick="exportAsJpg()">💾 Save JPG</button>
+                    <button class="btn btn-coral" onclick="exportAsPdf()">📄 Save PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Thumbnail Bar with Small Icon Upload Button -->
+    <div class="bottom-bar">
+        <input type="file" id="file-input" accept="image/*" multiple onchange="handleFiles(event)">
+        <button class="btn-upload-circle" title="Add Image from Folder/Gallery" onclick="triggerUpload()">+</button>
+        <div class="thumbnail-strip" id="thumbnail-strip">
+            <span style="font-size: 12.5px; color: var(--text-main);">സ്കാൻ ചെയ്ത പേജുകൾ ഇവിടെ കാണാം...</span>
+        </div>
+    </div>
+
+    <!-- Dedicated Bottom Printer & Print Hub Card -->
+    <div class="printer-station-card" id="printer-hub-section">
+        <div class="printer-visual">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="16" y="6" width="32" height="14" rx="2" fill="#00a8ff" fill-opacity="0.25" stroke="#00a8ff" stroke-width="2.5"/>
+                <rect x="6" y="20" width="52" height="24" rx="6" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="2.5"/>
+                <circle cx="48" cy="28" r="2.5" fill="#10b981"/>
+                <circle cx="41" cy="28" r="2.5" fill="#00a8ff"/>
+                <rect x="16" y="36" width="32" height="22" rx="2" fill="#ffffff" stroke="#00a8ff" stroke-width="2.5"/>
+                <line x1="22" y1="43" x2="42" y2="43" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="22" y1="49" x2="36" y2="49" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <span class="hub-tag">PRINT HUB</span>
+            <span class="model-tag">Canon iR C3326</span>
+        </div>
+
+        <div class="printer-controls-area">
+            <div class="printer-header-row">
+                <h3>🖨️ Canon imageRUNNER C3326 — Print Hub</h3>
+                <span class="default-badge" id="saved-default-badge">Default: Canon imageRUNNER C3326</span>
+            </div>
+
+            <div class="printer-grid">
+                <div class="control-item">
+                    <label for="print-mode-select">Device / Print App</label>
+                    <select id="print-mode-select" onchange="toggleMobileAppSelect()">
+                        <option value="pc_default" selected>💻 Computer (Canon iR C3326)</option>
+                        <option value="mobile_app">📱 Mobile Print App</option>
+                    </select>
+                </div>
+
+                <div class="control-item" id="pc-printer-note">
+                    <label for="pc-printer-name">Default Printer Name</label>
+                    <input type="text" id="pc-printer-name" value="Canon imageRUNNER C3326" oninput="onPrinterSelectionChange()">
+                </div>
+
+                <div class="control-item" id="mobile-app-group" style="display: none;">
+                    <label for="mobile-app-select">Mobile Print App</label>
+                    <select id="mobile-app-select" onchange="onPrinterSelectionChange()">
+                        <option value="Canon PRINT Business">Canon PRINT Business (C3326)</option>
+                        <option value="Canon PRINT Inkjet/SELPHY">Canon PRINT Inkjet/SELPHY</option>
+                        <option value="Epson iPrint / Smart Panel">Epson iPrint / Smart Panel</option>
+                        <option value="HP Smart">HP Smart</option>
+                        <option value="Android / System Share">Android / System Share</option>
+                    </select>
+                </div>
+
+                <div class="control-item">
+                    <label for="print-paper-select">Print Paper Size</label>
+                    <select id="print-paper-select" onchange="syncPaperSize('print')">
+                        <option value="A4" selected>A4 (Default)</option>
+                        <option value="Legal">Legal</option>
+                        <option value="Letter">Letter</option>
+                        <option value="A3">A3</option>
+                        <option value="ID">ID Card / Photo</option>
+                    </select>
+                </div>
+
+                <div class="control-item">
+                    <label for="print-color-select">Color Mode</label>
+                    <select id="print-color-select" onchange="onColorModeChange()">
+                        <option value="color" selected>🌈 Color (കളർ)</option>
+                        <option value="bw">⚫ Black & White (B&W)</option>
+                    </select>
+                </div>
+
+                <div class="control-item">
+                    <label for="print-layout-select">Side / Booklet Mode</label>
+                    <select id="print-layout-select" onchange="saveDefaultPrinterPreference()">
+                        <option value="1-sided" selected>📄 1-Sided (ഒരു വശം)</option>
+                        <option value="2-sided-long">🔄 2-Sided Duplex (ഇരുവശം - Long Edge)</option>
+                        <option value="2-sided-short">🔄 2-Sided Duplex (ഇരുവശം - Short Edge)</option>
+                        <option value="booklet">📖 Multi-Page Booklet (ബുക്ക്‌ലെറ്റ് ടൈപ്പ്)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 4px;">
+                <label class="default-check-row">
+                    <input type="checkbox" id="set-default-printer-chk" checked onchange="saveDefaultPrinterPreference()">
+                    Set as Default Print Settings (സ്ഥിരമായി സേവ് ചെയ്യുക)
+                </label>
+
+                <div class="print-actions-row">
+                    <button class="btn btn-print-main" onclick="printPages(false)">🖨️ Print Current Page</button>
+                    <button class="btn btn-print-all" onclick="printPages(true)">📚 Print All Pages</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden Container Used Only During Browser Print -->
+<div id="print-sheet-container"></div>
+
+<script>
+    let pages = []; // { img, rotation, tilt, crop, src }
+    let activeIdx = -1;
+    let currentQuality = 0.85;
+
+    // Live Date & Time Clock
+    function updateClock() {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        document.getElementById('datetime-display').innerText = `📅 ${dateStr} | 🕒 ${timeStr}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Theme Switcher
+    function toggleTheme() {
+        document.body.classList.toggle('light-mode');
+        const isLight = document.body.classList.contains('light-mode');
+        document.getElementById('theme-btn').innerText = isLight ? '🌙 Night' : '☀️ Day';
+    }
+
+    // IP Drawer Toggle & Configuration
+    function toggleIpDrawer() {
+        const drawer = document.getElementById('ip-drawer');
+        drawer.classList.toggle('open');
+    }
+
+    function onIpProfileChange() {
+        const profile = document.getElementById('ip-printer-profile').value;
+        const customGroup = document.getElementById('custom-ip-group');
+        customGroup.style.display = (profile === 'custom_printer') ? 'flex' : 'none';
+        updateIpStatusPill();
+    }
+
+    function getActivePrinterIp() {
+        const profile = document.getElementById('ip-printer-profile').value;
+        const defaultIp = document.getElementById('default-ip-input').value.trim();
+        const customIp = document.getElementById('custom-ip-input').value.trim();
+        if (profile === 'custom_printer' && customIp) {
+            return customIp;
+        }
+        return defaultIp;
+    }
+
+    function updateIpStatusPill() {
+        const profile = document.getElementById('ip-printer-profile').value;
+        const activeIp = getActivePrinterIp();
+        const pill = document.getElementById('ip-status-pill');
+        if (profile === 'custom_printer') {
+            pill.innerText = `Active: Custom Printer (${activeIp || 'No IP Set'})`;
+        } else {
+            pill.innerText = `Active: Canon iR C3326 (${activeIp || 'No IP Set'})`;
+        }
+    }
+
+    function syncAndSaveIp() {
+        const activeIp = getActivePrinterIp();
+        if (!activeIp) {
+            alert('ദയവായി പ്രിന്ററിന്റെ IP അഡ്രസ് നൽകുക (ഉദാ: 192.168.1.50)');
+            return;
+        }
+        const ipData = {
+            profile: document.getElementById('ip-printer-profile').value,
+            defaultIp: document.getElementById('default-ip-input').value.trim(),
+            customIp: document.getElementById('custom-ip-input').value.trim()
+        };
+        localStorage.setItem('digi_scanner_ip_config', JSON.stringify(ipData));
+        updateIpStatusPill();
+        alert(`✅ IP Synced!\nപ്രിന്റർ IP (${activeIp}) വിജയകരമായി സേവ് ചെയ്തു.`);
+    }
+
+    function loadSavedIpConfig() {
+        try {
+            const savedIp = JSON.parse(localStorage.getItem('digi_scanner_ip_config'));
+            if (savedIp) {
+                if (savedIp.profile) document.getElementById('ip-printer-profile').value = savedIp.profile;
+                if (savedIp.defaultIp) document.getElementById('default-ip-input').value = savedIp.defaultIp;
+                if (savedIp.customIp) document.getElementById('custom-ip-input').value = savedIp.customIp;
+            }
+        } catch (e) {}
+        onIpProfileChange();
+    }
+
+    function openPrinterWebPortal() {
+        const activeIp = getActivePrinterIp();
+        if (!activeIp) {
+            document.getElementById('ip-drawer').classList.add('open');
+            alert('ആദ്യം പ്രിന്ററിന്റെ IP അഡ്രസ് നൽകുക!');
+            return;
+        }
+        const url = activeIp.startsWith('http') ? activeIp : `http://${activeIp}`;
+        window.open(url, '_blank');
+    }
+
+    // SCAN PAGE Button: Connects directly to configured Printer IP (Never opens gallery)
+    function scanViaPrinterIp() {
+        const activeIp = getActivePrinterIp();
+        if (!activeIp) {
+            document.getElementById('ip-drawer').classList.add('open');
+            alert('പ്രിന്റർ IP അഡ്രസ് നൽകിയിട്ടില്ല! മുകളിലെ IP ബോക്സിൽ പ്രിന്ററിന്റെ IP അഡ്രസ് നൽകി Sync ചെയ്യുക.');
+            return;
+        }
+
+        const profile = document.getElementById('ip-printer-profile').value;
+        const printerTitle = (profile === 'custom_printer') ? `Network Printer (${activeIp})` : `Canon imageRUNNER C3326 (${activeIp})`;
+        const source = document.getElementById('source-select').value;
+        const paper = document.getElementById('paper-select').value;
+        const dpi = document.getElementById('dpi-select').value;
+
+        const url = activeIp.startsWith('http') ? activeIp : `http://${activeIp}`;
+        const proceed = confirm(
+            `🖨️ ${printerTitle}\n` +
+            `• Source: ${source}\n` +
+            `• Paper: ${paper} | ${dpi} DPI\n\n` +
+            `പ്രിന്ററിന്റെ IP സ്കാനർ പോർട്ടൽ (${url}) തുറക്കട്ടെ?`
+        );
+
+        if (proceed) {
+            window.open(url, '_blank');
+        }
+    }
+
+    // Keep Top Paper Size and Print Paper Size synchronized
+    function syncPaperSize(source) {
+        const topSel = document.getElementById('paper-select');
+        const printSel = document.getElementById('print-paper-select');
+        if (source === 'top' && topSel.value !== 'Auto') {
+            printSel.value = topSel.value;
+        } else if (source === 'print') {
+            topSel.value = printSel.value;
+        }
+        renderActivePage();
+        saveDefaultPrinterPreference();
+    }
+
+    function onColorModeChange() {
+        renderActivePage();
+        saveDefaultPrinterPreference();
+    }
+
+    // Load Saved Default Printer / Print Settings
+    function loadDefaultPrinterPreference() {
+        try {
+            const saved = JSON.parse(localStorage.getItem('digi_scanner_c3326_prefs'));
+            if (saved) {
+                document.getElementById('print-mode-select').value = saved.mode || 'pc_default';
+                if (saved.mobileApp) document.getElementById('mobile-app-select').value = saved.mobileApp;
+                if (saved.pcName) document.getElementById('pc-printer-name').value = saved.pcName;
+                if (saved.paper) {
+                    document.getElementById('print-paper-select').value = saved.paper;
+                    document.getElementById('paper-select').value = saved.paper;
+                }
+                if (saved.colorMode) document.getElementById('print-color-select').value = saved.colorMode;
+                if (saved.layoutMode) document.getElementById('print-layout-select').value = saved.layoutMode;
+                document.getElementById('set-default-printer-chk').checked = true;
+            }
+        } catch (e) {}
+        toggleMobileAppSelect(false);
+    }
+
+    function toggleMobileAppSelect(shouldSave = true) {
+        const mode = document.getElementById('print-mode-select').value;
+        const mobileGroup = document.getElementById('mobile-app-group');
+        const pcGroup = document.getElementById('pc-printer-note');
+
+        if (mode === 'mobile_app') {
+            mobileGroup.style.display = 'flex';
+            pcGroup.style.display = 'none';
+        } else {
+            mobileGroup.style.display = 'none';
+            pcGroup.style.display = 'flex';
+        }
+        updateDefaultBadge();
+        if (shouldSave) saveDefaultPrinterPreference();
+    }
+
+    function onPrinterSelectionChange() {
+        updateDefaultBadge();
+        saveDefaultPrinterPreference();
+    }
+
+    function updateDefaultBadge() {
+        const mode = document.getElementById('print-mode-select').value;
+        const badge = document.getElementById('saved-default-badge');
+        if (mode === 'mobile_app') {
+            const app = document.getElementById('mobile-app-select').value;
+            badge.innerText = `Default App: ${app}`;
+        } else {
+            const pcName = document.getElementById('pc-printer-name').value.trim() || 'Canon imageRUNNER C3326';
+            badge.innerText = `Default: ${pcName}`;
+        }
+    }
+
+    function saveDefaultPrinterPreference() {
+        const isChecked = document.getElementById('set-default-printer-chk').checked;
+        if (!isChecked) {
+            localStorage.removeItem('digi_scanner_c3326_prefs');
+            return;
+        }
+        const data = {
+            mode: document.getElementById('print-mode-select').value,
+            mobileApp: document.getElementById('mobile-app-select').value,
+            pcName: document.getElementById('pc-printer-name').value,
+            paper: document.getElementById('print-paper-select').value,
+            colorMode: document.getElementById('print-color-select').value,
+            layoutMode: document.getElementById('print-layout-select').value
+        };
+        localStorage.setItem('digi_scanner_c3326_prefs', JSON.stringify(data));
+    }
+
+    function triggerUpload() {
+        document.getElementById('file-input').click();
+    }
+
+    function handleFiles(event) {
+        const files = Array.from(event.target.files);
+        if (!files.length) return;
+
+        let loadedCount = 0;
+        files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    pages.push({
+                        img: img,
+                        rotation: 0,
+                        tilt: 0,
+                        crop: 0,
+                        src: e.target.result
+                    });
+                    loadedCount++;
+                    if (loadedCount === files.length) {
+                        selectPage(pages.length - 1);
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+        event.target.value = '';
+    }
+
+    function renderThumbnails() {
+        const strip = document.getElementById('thumbnail-strip');
+        strip.innerHTML = '';
+
+        if (pages.length === 0) {
+            strip.innerHTML = '<span style="font-size: 12.5px; color: var(--text-main);">സ്കാൻ ചെയ്ത പേജുകൾ ഇവിടെ കാണാം...</span>';
+            return;
+        }
+
+        pages.forEach((p, idx) => {
+            const item = document.createElement('div');
+            item.className = 'thumb-item' + (idx === activeIdx ? ' active' : '');
+            item.id = `thumb-${idx}`;
+            item.onclick = () => selectPage(idx);
+
+            const img = document.createElement('img');
+            img.src = p.src;
+
+            const badge = document.createElement('span');
+            badge.className = 'thumb-badge';
+            badge.innerText = idx + 1;
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'thumb-del';
+            delBtn.innerText = '×';
+            delBtn.title = 'Remove page';
+            delBtn.onclick = (e) => {
+                e.stopPropagation();
+                removePage(idx);
+            };
+
+            item.appendChild(img);
+            item.appendChild(badge);
+            item.appendChild(delBtn);
+            strip.appendChild(item);
+        });
+
+        const activeThumb = document.getElementById(`thumb-${activeIdx}`);
+        if (activeThumb) {
+            activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+    }
+
+    function navigatePage(step) {
+        const nextIdx = activeIdx + step;
+        if (nextIdx >= 0 && nextIdx < pages.length) {
+            selectPage(nextIdx);
+        }
+    }
+
+    function updateNavButtons() {
+        const prevBtn = document.getElementById('prev-page-btn');
+        const nextBtn = document.getElementById('next-page-btn');
+        const indicator = document.getElementById('page-indicator');
+
+        if (pages.length === 0 || activeIdx === -1) {
+            prevBtn.disabled = true;
+            nextBtn.disabled = true;
+            indicator.innerText = 'Page 0 of 0';
+        } else {
+            prevBtn.disabled = activeIdx <= 0;
+            nextBtn.disabled = activeIdx >= pages.length - 1;
+            indicator.innerText = `Page ${activeIdx + 1} of ${pages.length}`;
+        }
+    }
+
+    function removePage(idx) {
+        pages.splice(idx, 1);
+        if (pages.length === 0) {
+            activeIdx = -1;
+            document.getElementById('main-canvas').style.display = 'none';
+            document.getElementById('placeholder-msg').style.display = 'block';
+            document.getElementById('size-counter').innerText = '-- KB';
+            updateNavButtons();
+            renderThumbnails();
+        } else {
+            selectPage(Math.min(idx, pages.length - 1));
+        }
+    }
+
+    function selectPage(idx) {
+        if (idx < 0 || idx >= pages.length) return;
+        activeIdx = idx;
+        const p = pages[activeIdx];
+
+        document.getElementById('tilt-slider').value = p.tilt;
+        document.getElementById('tilt-label').innerText = p.tilt + '°';
+
+        document.getElementById('crop-slider').value = p.crop;
+        document.getElementById('crop-label').innerText = p.crop + '%';
+
+        updateNavButtons();
+        renderThumbnails();
+        renderActivePage();
+    }
+
+    function rotateActive(deg) {
+        if (activeIdx === -1) return;
+        pages[activeIdx].rotation = (pages[activeIdx].rotation + deg) % 360;
+        renderActivePage();
+    }
+
+    function updateTilt(val) {
+        if (activeIdx === -1) return;
+        pages[activeIdx].tilt = parseFloat(val);
+        document.getElementById('tilt-label').innerText = val + '°';
+        renderActivePage();
+    }
+
+    function updateCrop(val) {
+        if (activeIdx === -1) return;
+        pages[activeIdx].crop = parseInt(val);
+        document.getElementById('crop-label').innerText = val + '%';
+        renderActivePage();
+    }
+
+    function resetCurrentEdits() {
+        if (activeIdx === -1) return;
+        pages[activeIdx].rotation = 0;
+        pages[activeIdx].tilt = 0;
+        pages[activeIdx].crop = 0;
+        selectPage(activeIdx);
+    }
+
+    function onDpiChange() {
+        const dpi = parseInt(document.getElementById('dpi-select').value);
+        if (dpi <= 72) currentQuality = 0.60;
+        else if (dpi <= 150) currentQuality = 0.72;
+        else if (dpi <= 200) currentQuality = 0.80;
+        else if (dpi <= 300) currentQuality = 0.85;
+        else if (dpi <= 600) currentQuality = 0.92;
+        else currentQuality = 0.96;
+
+        updateEstimatedSize();
+    }
+
+    // Draw page onto canvas, applying rotation, tilt, crop, and Color / B&W mode
+    function drawPageToCanvas(pageObj, targetCanvas, scaleFactor = 1) {
+        const ctx = targetCanvas.getContext('2d');
+        const img = pageObj.img;
+        const isRot90 = Math.abs(pageObj.rotation) % 180 === 90;
+        const isBW = document.getElementById('print-color-select').value === 'bw';
+
+        const cropRatio = pageObj.crop / 100;
+        const sx = img.width * cropRatio;
+        const sy = img.height * cropRatio;
+        const sw = img.width * (1 - 2 * cropRatio);
+        const sh = img.height * (1 - 2 * cropRatio);
+
+        const baseW = isRot90 ? sh : sw;
+        const baseH = isRot90 ? sw : sh;
+
+        targetCanvas.width = Math.max(1, Math.round(baseW * scaleFactor));
+        targetCanvas.height = Math.max(1, Math.round(baseH * scaleFactor));
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+
+        ctx.save();
+        if (isBW) {
+            ctx.filter = 'grayscale(100%) contrast(115%)';
+        }
+        ctx.translate(targetCanvas.width / 2, targetCanvas.height / 2);
+        ctx.rotate((pageObj.rotation + pageObj.tilt) * Math.PI / 180);
+        ctx.drawImage(
+            img,
+            sx, sy, sw, sh,
+            (-sw * scaleFactor) / 2,
+            (-sh * scaleFactor) / 2,
+            sw * scaleFactor,
+            sh * scaleFactor
+        );
+        ctx.restore();
+    }
+
+    function renderActivePage() {
+        if (activeIdx === -1) return;
+        const canvas = document.getElementById('main-canvas');
+        document.getElementById('placeholder-msg').style.display = 'none';
+        canvas.style.display = 'block';
+
+        drawPageToCanvas(pages[activeIdx], canvas, 1);
+        updateEstimatedSize();
+    }
+
+    function getByteSizeFromDataUrl(dataUrl) {
+        const base64Len = dataUrl.length - dataUrl.indexOf(',') - 1;
+        return Math.ceil((base64Len * 3) / 4);
+    }
+
+    function updateEstimatedSize() {
+        if (activeIdx === -1) return;
+        const dpi = parseInt(document.getElementById('dpi-select').value);
+        const scale = dpi / 300;
+        const tempCanvas = document.createElement('canvas');
+        drawPageToCanvas(pages[activeIdx], tempCanvas, scale);
+
+        const dataUrl = tempCanvas.toDataURL('image/jpeg', currentQuality);
+        const kb = getByteSizeFromDataUrl(dataUrl) / 1024;
+
+        document.getElementById('size-counter').innerText = kb > 1024
+            ? `${(kb / 1024).toFixed(2)} MB`
+            : `${kb.toFixed(1)} KB`;
+    }
+
+    function generateCompressedPageDataUrl(pageObj, maxBytesPerPage) {
+        const dpi = parseInt(document.getElementById('dpi-select').value);
+        let scale = dpi / 300;
+        let q = currentQuality;
+        const tempCanvas = document.createElement('canvas');
+
+        drawPageToCanvas(pageObj, tempCanvas, scale);
+        let dataUrl = tempCanvas.toDataURL('image/jpeg', q);
+
+        if (!maxBytesPerPage) return dataUrl;
+
+        while (getByteSizeFromDataUrl(dataUrl) > maxBytesPerPage && q > 0.15) {
+            q -= 0.08;
+            dataUrl = tempCanvas.toDataURL('image/jpeg', Math.max(0.15, q));
+        }
+
+        while (getByteSizeFromDataUrl(dataUrl) > maxBytesPerPage && scale > 0.2) {
+            scale *= 0.8;
+            drawPageToCanvas(pageObj, tempCanvas, scale);
+            dataUrl = tempCanvas.toDataURL('image/jpeg', Math.max(0.15, q));
+        }
+
+        return dataUrl;
+    }
+
+    function getTargetMaxBytes() {
+        const val = parseFloat(document.getElementById('target-size-input').value);
+        if (!val || val <= 0) return null;
+        const unit = document.getElementById('target-unit-select').value;
+        return unit === 'MB' ? val * 1024 * 1024 : val * 1024;
+    }
+
+    // Export Active Page as JPG
+    function exportAsJpg() {
+        if (activeIdx === -1) {
+            alert('ആദ്യം ഒരു പേജ് ആഡ് ചെയ്യുക!');
+            return;
+        }
+        const maxBytes = getTargetMaxBytes();
+        const dataUrl = generateCompressedPageDataUrl(pages[activeIdx], maxBytes);
+
+        const dpi = document.getElementById('dpi-select').value;
+        const paper = document.getElementById('paper-select').value;
+        const link = document.createElement('a');
+        link.download = `DiGiScanner_Page${activeIdx + 1}_${paper}_${dpi}dpi.jpg`;
+        link.href = dataUrl;
+        link.click();
+    }
+
+    // Build PDF Document (Supports Standard & Booklet Multi-Page Imposition)
+    function buildPdfDocument(pagesList) {
+        const { jsPDF } = window.jspdf;
+        const paper = document.getElementById('print-paper-select').value;
+        const layoutMode = document.getElementById('print-layout-select').value;
+
+        const formatMap = {
+            'A4': 'a4',
+            'A3': 'a3',
+            'Letter': 'letter',
+            'Legal': 'legal',
+            'ID': [85.6, 54],
+            'Auto': 'a4'
+        };
+        const pdfFormat = formatMap[paper] || 'a4';
+
+        const totalMaxBytes = getTargetMaxBytes();
+        const perPageMaxBytes = totalMaxBytes ? (totalMaxBytes * 0.90) / pagesList.length : null;
+
+        let pdf = null;
+
+        // Booklet Mode: 2 pages side-by-side per landscape sheet in booklet order
+        if (layoutMode === 'booklet' && pagesList.length > 1) {
+            const totalSlots = Math.ceil(pagesList.length / 4) * 4;
+            const padded = [...pagesList];
+            while (padded.length < totalSlots) padded.push(null);
+
+            const spreads = [];
+            let left = 0, right = totalSlots - 1;
+            let front = true;
+            while (left < right) {
+                if (front) {
+                    spreads.push([padded[right], padded[left]]);
+                } else {
+                    spreads.push([padded[left], padded[right]]);
+                }
+                left++;
+                right--;
+                front = !front;
+            }
+
+            spreads.forEach((pair, sIdx) => {
+                if (sIdx === 0) {
+                    pdf = new jsPDF({ orientation: 'l', unit: 'mm', format: pdfFormat });
+                } else {
+                    pdf.addPage(pdfFormat, 'l');
+                }
+                const sheetW = pdf.internal.pageSize.getWidth();
+                const sheetH = pdf.internal.pageSize.getHeight();
+                const halfW = sheetW / 2;
+
+                pair.forEach((pObj, halfIdx) => {
+                    if (!pObj) return;
+                    const imgData = generateCompressedPageDataUrl(pObj, perPageMaxBytes);
+                    const tempCanvas = document.createElement('canvas');
+                    drawPageToCanvas(pObj, tempCanvas, 1);
+
+                    const imgRatio = tempCanvas.width / tempCanvas.height;
+                    const slotRatio = halfW / sheetH;
+                    let rW = halfW, rH = sheetH;
+                    if (imgRatio > slotRatio) rH = halfW / imgRatio;
+                    else rW = sheetH * imgRatio;
+
+                    const offX = (halfIdx * halfW) + (halfW - rW) / 2;
+                    const offY = (sheetH - rH) / 2;
+                    pdf.addImage(imgData, 'JPEG', offX, offY, rW, rH);
+                });
+            });
+            return pdf;
+        }
+
+        // Standard 1-Sided or 2-Sided Duplex PDF
+        pagesList.forEach((p, idx) => {
+            const imgData = generateCompressedPageDataUrl(p, perPageMaxBytes);
+            const tempCanvas = document.createElement('canvas');
+            drawPageToCanvas(p, tempCanvas, 1);
+
+            const orientation = tempCanvas.width > tempCanvas.height ? 'l' : 'p';
+
+            if (idx === 0) {
+                pdf = new jsPDF({
+                    orientation: orientation,
+                    unit: 'mm',
+                    format: pdfFormat
+                });
+            } else {
+                pdf.addPage(pdfFormat, orientation);
+            }
+
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const pageHeight = pdf.internal.pageSize.getHeight();
+
+            const imgRatio = tempCanvas.width / tempCanvas.height;
+            const pageRatio = pageWidth / pageHeight;
+
+            let renderW = pageWidth;
+            let renderH = pageHeight;
+
+            if (imgRatio > pageRatio) {
+                renderH = pageWidth / imgRatio;
+            } else {
+                renderW = pageHeight * imgRatio;
+            }
+
+            const offsetX = (pageWidth - renderW) / 2;
+            const offsetY = (pageHeight - renderH) / 2;
+
+            pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderW, renderH);
+        });
+
+        return pdf;
+    }
+
+    // Export All Scanned Pages into a Single PDF
+    function exportAsPdf() {
+        if (pages.length === 0) {
+            alert('PDF ആക്കാൻ കുറഞ്ഞത് ഒരു പേജെങ്കിലും ചേർക്കുക!');
+            return;
+        }
+        const pdf = buildPdfDocument(pages);
+        const dpi = document.getElementById('dpi-select').value;
+        pdf.save(`DiGiScanner_Pro_${pages.length}Pages_${dpi}dpi.pdf`);
+    }
+
+    // Direct Print (Canon imageRUNNER C3326 OR Mobile Print App)
+    async function printPages(allPages = false) {
+        if (pages.length === 0 || activeIdx === -1) {
+            alert('പ്രിന്റ് ചെയ്യാൻ ആദ്യം ഒരു പേജ് ചേർക്കുക!');
+            return;
+        }
+
+        const targetPages = allPages ? pages : [pages[activeIdx]];
+        const mode = document.getElementById('print-mode-select').value;
+
+        if (mode === 'mobile_app') {
+            const selectedApp = document.getElementById('mobile-app-select').value;
+            const pdf = buildPdfDocument(targetPages);
+            const pdfBlob = pdf.output('blob');
+            const fileName = `DiGiPrint_C3326_${targetPages.length}P.pdf`;
+            const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: `Print via ${selectedApp}`,
+                        text: `Printing on Canon imageRUNNER C3326 via ${selectedApp}`
+                    });
+                    return;
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        triggerBrowserPrint(targetPages);
+                    }
+                    return;
+                }
+            } else {
+                alert(`${selectedApp} വഴി പ്രിന്റ് ചെയ്യാൻ പ്രിന്റ് ഡയലോഗ് തുറക്കുന്നു...`);
+                triggerBrowserPrint(targetPages);
+                return;
+            }
+        }
+
+        triggerBrowserPrint(targetPages);
+    }
+
+    function triggerBrowserPrint(targetPages) {
+        const container = document.getElementById('print-sheet-container');
+        container.innerHTML = '';
+
+        const layoutMode = document.getElementById('print-layout-select').value;
+        const paper = document.getElementById('print-paper-select').value;
+
+        // Inject dynamic @page rule for paper size & orientation
+        let dynamicPageStyle = document.getElementById('dynamic-print-page-style');
+        if (!dynamicPageStyle) {
+            dynamicPageStyle = document.createElement('style');
+            dynamicPageStyle.id = 'dynamic-print-page-style';
+            document.head.appendChild(dynamicPageStyle);
+        }
+
+        const pageOrientation = (layoutMode === 'booklet' && targetPages.length > 1) ? 'landscape' : 'auto';
+        const cssPaper = (paper === 'ID' || paper === 'Auto') ? 'A4' : paper;
+        dynamicPageStyle.innerHTML = `@media print { @page { size: ${cssPaper} ${pageOrientation}; margin: 4mm; } }`;
+
+        // Booklet imposition for print
+        if (layoutMode === 'booklet' && targetPages.length > 1) {
+            const totalSlots = Math.ceil(targetPages.length / 4) * 4;
+            const padded = [...targetPages];
+            while (padded.length < totalSlots) padded.push(null);
+
+            const spreads = [];
+            let left = 0, right = totalSlots - 1;
+            let front = true;
+            while (left < right) {
+                spreads.push(front ? [padded[right], padded[left]] : [padded[left], padded[right]]);
+                left++;
+                right--;
+                front = !front;
+            }
+
+            spreads.forEach(pair => {
+                const sheet = document.createElement('div');
+                sheet.className = 'print-page-sheet';
+                pair.forEach(pObj => {
+                    if (!pObj) {
+                        const blank = document.createElement('div');
+                        blank.className = 'booklet-half-img';
+                        sheet.appendChild(blank);
+                        return;
+                    }
+                    const tempCanvas = document.createElement('canvas');
+                    drawPageToCanvas(pObj, tempCanvas, 1);
+                    const imgEl = document.createElement('img');
+                    imgEl.className = 'booklet-half-img';
+                    imgEl.src = tempCanvas.toDataURL('image/jpeg', 0.95);
+                    sheet.appendChild(imgEl);
+                });
+                container.appendChild(sheet);
+            });
+        } else {
+            targetPages.forEach(p => {
+                const sheet = document.createElement('div');
+                sheet.className = 'print-page-sheet';
+                const tempCanvas = document.createElement('canvas');
+                drawPageToCanvas(p, tempCanvas, 1);
+                const imgEl = document.createElement('img');
+                imgEl.className = 'print-page-img';
+                imgEl.src = tempCanvas.toDataURL('image/jpeg', 0.95);
+                sheet.appendChild(imgEl);
+                container.appendChild(sheet);
+            });
+        }
+
+        setTimeout(() => {
+            window.print();
+        }, 200);
+    }
+
+    // Initialize saved IP & Canon imageRUNNER C3326 preferences on load
+    loadSavedIpConfig();
+    loadDefaultPrinterPreference();
+</script>
+
+</body>
+</html>
