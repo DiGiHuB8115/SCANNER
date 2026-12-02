@@ -57,7 +57,7 @@
 
         .scanner-container {
             width: 100%;
-            max-width: 1160px;
+            max-width: 1180px;
             margin: 0 auto;
             background: var(--glass-bg);
             backdrop-filter: blur(22px);
@@ -529,21 +529,21 @@
             padding: 0;
         }
 
-        /* Dedicated Bottom Printer & Print App Card */
+        /* Dedicated Bottom Printer & Print Hub Station */
         .printer-station-card {
             background: linear-gradient(135deg, rgba(0, 168, 255, 0.12), rgba(16, 185, 129, 0.12));
             border: 1px solid rgba(0, 168, 255, 0.35);
             border-radius: 18px;
             padding: 18px;
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 20px;
             flex-wrap: wrap;
         }
 
         .printer-visual {
-            width: 110px;
-            height: 110px;
+            width: 125px;
+            min-height: 130px;
             border-radius: 16px;
             background: var(--control-bg);
             border: 1px solid var(--glass-border);
@@ -553,25 +553,34 @@
             justify-content: center;
             flex-shrink: 0;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-            padding: 10px;
+            padding: 12px 8px;
+            text-align: center;
         }
 
         .printer-visual svg {
-            width: 64px;
-            height: 64px;
+            width: 66px;
+            height: 66px;
         }
 
-        .printer-visual span {
+        .printer-visual .hub-tag {
             font-size: 10px;
-            font-weight: 700;
+            font-weight: 800;
             color: var(--accent-blue);
-            margin-top: 4px;
+            margin-top: 6px;
             letter-spacing: 0.5px;
+        }
+
+        .printer-visual .model-tag {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--accent-green);
+            margin-top: 2px;
+            line-height: 1.25;
         }
 
         .printer-controls-area {
             flex: 1;
-            min-width: 260px;
+            min-width: 280px;
             display: flex;
             flex-direction: column;
             gap: 12px;
@@ -604,7 +613,7 @@
 
         .printer-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
             gap: 12px;
             align-items: end;
         }
@@ -617,7 +626,6 @@
             font-weight: 600;
             color: var(--text-bright);
             cursor: pointer;
-            margin-top: 4px;
         }
 
         .default-check-row input[type="checkbox"] {
@@ -637,21 +645,21 @@
             background: linear-gradient(135deg, #00a8ff, #0284c7);
             box-shadow: 0 4px 15px rgba(0, 168, 255, 0.35);
             padding: 11px 18px;
-            font-size: 13.5px;
+            font-size: 13px;
         }
 
         .btn-print-all {
             background: linear-gradient(135deg, #8b5cf6, #6d28d9);
             box-shadow: 0 4px 15px rgba(139, 92, 246, 0.35);
             padding: 11px 18px;
-            font-size: 13.5px;
+            font-size: 13px;
         }
 
         #file-input {
             display: none;
         }
 
-        /* Print Media Styles so browser prints clean full-page images */
+        /* Print Media Styles */
         @media print {
             body * {
                 visibility: hidden;
@@ -666,11 +674,26 @@
                 width: 100%;
                 background: #fff;
             }
-            .print-page-img {
+            .print-page-sheet {
                 width: 100%;
-                max-height: 100vh;
-                object-fit: contain;
+                min-height: 98vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
                 page-break-after: always;
+                gap: 8px;
+                padding: 6px;
+            }
+            .print-page-img {
+                max-width: 100%;
+                max-height: 96vh;
+                object-fit: contain;
+                display: block;
+            }
+            .booklet-half-img {
+                width: 49%;
+                max-height: 95vh;
+                object-fit: contain;
                 display: block;
             }
         }
@@ -680,703 +703,4 @@
 
 <div class="scanner-container">
     <!-- Top Header with Circular DiGi Logo, Title, Live Clock & Day/Night Switch -->
-    <header class="main-header">
-        <div class="branding">
-            <div class="logo-circle" title="DiGi Logo">
-                <img src="https://i.imgur.com/GLqbAYC.png" alt="DiGi" onerror="this.style.display='none'; this.parentElement.innerText='DiGi';">
-            </div>
-            <div class="title-group">
-                <h1>DiGi SCANNER</h1>
-                <span>PRO 2.0</span>
-            </div>
-        </div>
-
-        <div class="header-right">
-            <div class="datetime-box" id="datetime-display">📅 --/--/---- | 🕒 --:--:--</div>
-            <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">☀️ Day</button>
-        </div>
-    </header>
-
-    <!-- Top Scanner Controls -->
-    <div class="scanner-top-bar">
-        <div class="control-item">
-            <label for="source-select">1. Scan Source</label>
-            <select id="source-select">
-                <option value="Flatbed Glass" selected>Flatbed Glass (Default)</option>
-                <option value="ADF Feeder">ADF Feeder (One-Sided)</option>
-                <option value="ADF Duplex">ADF Duplex (Two-Sided)</option>
-            </select>
-        </div>
-
-        <div class="control-item">
-            <label for="paper-select">2. Paper Size</label>
-            <select id="paper-select" onchange="renderActivePage()">
-                <option value="A4" selected>A4 (210 × 297 mm)</option>
-                <option value="Letter">Letter (8.5 × 11 in)</option>
-                <option value="Legal">Legal (8.5 × 14 in)</option>
-                <option value="ID">ID Card / Photo</option>
-                <option value="Auto">Auto Detect</option>
-            </select>
-        </div>
-
-        <div class="control-item">
-            <label for="dpi-select">3. Resolution (DPI)</label>
-            <select id="dpi-select" onchange="onDpiChange()">
-                <option value="72">72 DPI (Web)</option>
-                <option value="150">150 DPI (Draft)</option>
-                <option value="200">200 DPI (Standard)</option>
-                <option value="300" selected>300 DPI (Default)</option>
-                <option value="600">600 DPI (High Quality)</option>
-                <option value="1200">1200 DPI (Ultra HD)</option>
-            </select>
-        </div>
-
-        <button class="btn btn-scan" onclick="triggerUpload()">🖨️ SCAN PAGE</button>
-    </div>
-
-    <!-- Middle Preview & Editing Sidebar -->
-    <div class="workspace">
-        <div class="preview-column">
-            <!-- Easy Page Navigation Controls -->
-            <div class="page-nav-bar">
-                <button class="nav-btn" id="prev-page-btn" onclick="navigatePage(-1)" disabled>◀ Previous</button>
-                <span style="font-size: 13px; font-weight: 700; color: var(--text-bright);" id="page-indicator">Page 0 of 0</span>
-                <button class="nav-btn" id="next-page-btn" onclick="navigatePage(1)" disabled>Next ▶</button>
-            </div>
-
-            <div class="preview-stage">
-                <div class="placeholder-msg" id="placeholder-msg">
-                    മുകളിൽ <b>SCAN PAGE</b> ക്ലിക്ക് ചെയ്യുക അല്ലെങ്കിൽ താഴെ ഇടതുവശത്തുള്ള <b>+</b> ബട്ടൺ അമർത്തി പേജുകൾ ചേർക്കുക
-                </div>
-                <canvas id="main-canvas"></canvas>
-            </div>
-        </div>
-
-        <div class="tools-sidebar">
-            <div class="sidebar-title">Page Adjustments</div>
-
-            <!-- Rotate Buttons -->
-            <div class="tool-group">
-                <label>Rotate Document</label>
-                <div class="btn-row">
-                    <button class="btn btn-blue" onclick="rotateActive(-90)">↺ Left 90°</button>
-                    <button class="btn btn-purple" onclick="rotateActive(90)">↻ Right 90°</button>
-                </div>
-            </div>
-
-            <!-- Deskew / Tilt -->
-            <div class="tool-group">
-                <label><span>Deskew / Tilt (ചരിവ്)</span> <span id="tilt-label">0°</span></label>
-                <input type="range" id="tilt-slider" min="-15" max="15" step="0.5" value="0" oninput="updateTilt(this.value)">
-            </div>
-
-            <!-- Crop Edges -->
-            <div class="tool-group">
-                <label><span>Crop Margins</span> <span id="crop-label">0%</span></label>
-                <input type="range" id="crop-slider" min="0" max="25" step="1" value="0" oninput="updateCrop(this.value)">
-            </div>
-
-            <!-- Reset Current Page Edits -->
-            <button class="btn btn-amber" style="padding: 7px; font-size: 12px;" onclick="resetCurrentEdits()">⟲ Reset Adjustments</button>
-
-            <!-- Target File Size & Export Options (JPG & PDF) -->
-            <div class="sidebar-title" style="margin-top: 4px;">Export & File Size</div>
-            <div class="export-box">
-                <div class="stat-line">
-                    <span>Current Est. Size:</span>
-                    <span class="stat-val" id="size-counter">-- KB</span>
-                </div>
-
-                <label style="font-size: 11.5px; font-weight: 600;">Target Max Size (Optional):</label>
-                <div class="size-input-row">
-                    <input type="number" id="target-size-input" placeholder="Auto (e.g. 200)" min="10">
-                    <select id="target-unit-select">
-                        <option value="KB" selected>KB</option>
-                        <option value="MB">MB</option>
-                    </select>
-                </div>
-
-                <div class="btn-row" style="margin-top: 4px;">
-                    <button class="btn btn-green" onclick="exportAsJpg()">💾 Save JPG</button>
-                    <button class="btn btn-coral" onclick="exportAsPdf()">📄 Save PDF</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Bottom Thumbnail Bar with Small Icon Upload Button -->
-    <div class="bottom-bar">
-        <input type="file" id="file-input" accept="image/*" multiple onchange="handleFiles(event)">
-        <button class="btn-upload-circle" title="Add Image" onclick="triggerUpload()">+</button>
-        <div class="thumbnail-strip" id="thumbnail-strip">
-            <span style="font-size: 12.5px; color: var(--text-main);">സ്കാൻ ചെയ്ത പേജുകൾ ഇവിടെ കാണാം...</span>
-        </div>
-    </div>
-
-    <!-- Dedicated Bottom Printer & Mobile Print Software Station -->
-    <div class="printer-station-card">
-        <div class="printer-visual">
-            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="16" y="6" width="32" height="14" rx="2" fill="#00a8ff" fill-opacity="0.25" stroke="#00a8ff" stroke-width="2.5"/>
-                <rect x="6" y="20" width="52" height="24" rx="6" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="2.5"/>
-                <circle cx="48" cy="28" r="2.5" fill="#10b981"/>
-                <circle cx="41" cy="28" r="2.5" fill="#00a8ff"/>
-                <rect x="16" y="36" width="32" height="22" rx="2" fill="#ffffff" stroke="#00a8ff" stroke-width="2.5"/>
-                <line x1="22" y1="43" x2="42" y2="43" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
-                <line x1="22" y1="49" x2="36" y2="49" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
-            <span>PRINT HUB</span>
-        </div>
-
-        <div class="printer-controls-area">
-            <div class="printer-header-row">
-                <h3>🖨️ Direct Print & Mobile Print App</h3>
-                <span class="default-badge" id="saved-default-badge">Default: System Default Printer</span>
-            </div>
-
-            <div class="printer-grid">
-                <div class="control-item">
-                    <label for="print-mode-select">Device / Print Mode</label>
-                    <select id="print-mode-select" onchange="toggleMobileAppSelect()">
-                        <option value="pc_default">💻 Computer (Default Printer)</option>
-                        <option value="mobile_app">📱 Mobile Print App (Share / App)</option>
-                    </select>
-                </div>
-
-                <div class="control-item" id="mobile-app-group" style="display: none;">
-                    <label for="mobile-app-select">Select Mobile Print App</label>
-                    <select id="mobile-app-select" onchange="onPrinterSelectionChange()">
-                        <option value="Canon PRINT Inkjet/SELPHY">Canon PRINT Inkjet/SELPHY</option>
-                        <option value="Epson iPrint / Smart Panel">Epson iPrint / Smart Panel</option>
-                        <option value="HP Smart">HP Smart</option>
-                        <option value="Brother iPrint&Scan">Brother iPrint&Scan</option>
-                        <option value="NokoPrint / System Share">NokoPrint / Android Share</option>
-                    </select>
-                </div>
-
-                <div class="control-item" id="pc-printer-note">
-                    <label for="pc-printer-name">Printer Label / Note</label>
-                    <input type="text" id="pc-printer-name" value="System Default Printer" oninput="onPrinterSelectionChange()">
-                </div>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 2px;">
-                <label class="default-check-row">
-                    <input type="checkbox" id="set-default-printer-chk" checked onchange="saveDefaultPrinterPreference()">
-                    Set as Default Print Option (സ്ഥിരമായി സേവ് ചെയ്യുക)
-                </label>
-
-                <div class="print-actions-row">
-                    <button class="btn btn-print-main" onclick="printPages(false)">🖨️ Print Current Page</button>
-                    <button class="btn btn-print-all" onclick="printPages(true)">📚 Print All Pages</button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Hidden Container Used Only During Browser Print -->
-<div id="print-sheet-container"></div>
-
-<script>
-    let pages = []; // { img, rotation, tilt, crop, src }
-    let activeIdx = -1;
-    let currentQuality = 0.85;
-
-    // Live Date & Time Clock
-    function updateClock() {
-        const now = new Date();
-        const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
-        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        document.getElementById('datetime-display').innerText = `📅 ${dateStr} | 🕒 ${timeStr}`;
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    // Theme Switcher
-    function toggleTheme() {
-        document.body.classList.toggle('light-mode');
-        const isLight = document.body.classList.contains('light-mode');
-        document.getElementById('theme-btn').innerText = isLight ? '🌙 Night' : '☀️ Day';
-    }
-
-    // Load Saved Default Printer / Mobile App Preference
-    function loadDefaultPrinterPreference() {
-        try {
-            const saved = JSON.parse(localStorage.getItem('digi_scanner_default_print'));
-            if (saved) {
-                document.getElementById('print-mode-select').value = saved.mode || 'pc_default';
-                if (saved.mobileApp) document.getElementById('mobile-app-select').value = saved.mobileApp;
-                if (saved.pcName) document.getElementById('pc-printer-name').value = saved.pcName;
-                document.getElementById('set-default-printer-chk').checked = true;
-            }
-        } catch (e) {}
-        toggleMobileAppSelect(false);
-    }
-
-    function toggleMobileAppSelect(shouldSave = true) {
-        const mode = document.getElementById('print-mode-select').value;
-        const mobileGroup = document.getElementById('mobile-app-group');
-        const pcGroup = document.getElementById('pc-printer-note');
-
-        if (mode === 'mobile_app') {
-            mobileGroup.style.display = 'flex';
-            pcGroup.style.display = 'none';
-        } else {
-            mobileGroup.style.display = 'none';
-            pcGroup.style.display = 'flex';
-        }
-        updateDefaultBadge();
-        if (shouldSave) saveDefaultPrinterPreference();
-    }
-
-    function onPrinterSelectionChange() {
-        updateDefaultBadge();
-        saveDefaultPrinterPreference();
-    }
-
-    function updateDefaultBadge() {
-        const mode = document.getElementById('print-mode-select').value;
-        const badge = document.getElementById('saved-default-badge');
-        if (mode === 'mobile_app') {
-            const app = document.getElementById('mobile-app-select').value;
-            badge.innerText = `Default App: ${app}`;
-        } else {
-            const pcName = document.getElementById('pc-printer-name').value.trim() || 'System Default Printer';
-            badge.innerText = `Default: ${pcName}`;
-        }
-    }
-
-    function saveDefaultPrinterPreference() {
-        const isChecked = document.getElementById('set-default-printer-chk').checked;
-        if (!isChecked) {
-            localStorage.removeItem('digi_scanner_default_print');
-            return;
-        }
-        const data = {
-            mode: document.getElementById('print-mode-select').value,
-            mobileApp: document.getElementById('mobile-app-select').value,
-            pcName: document.getElementById('pc-printer-name').value
-        };
-        localStorage.setItem('digi_scanner_default_print', JSON.stringify(data));
-    }
-
-    function triggerUpload() {
-        document.getElementById('file-input').click();
-    }
-
-    function handleFiles(event) {
-        const files = Array.from(event.target.files);
-        if (!files.length) return;
-
-        let loadedCount = 0;
-        files.forEach(file => {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    pages.push({
-                        img: img,
-                        rotation: 0,
-                        tilt: 0,
-                        crop: 0,
-                        src: e.target.result
-                    });
-                    loadedCount++;
-                    if (loadedCount === files.length) {
-                        selectPage(pages.length - 1);
-                    }
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
-        event.target.value = '';
-    }
-
-    function renderThumbnails() {
-        const strip = document.getElementById('thumbnail-strip');
-        strip.innerHTML = '';
-
-        if (pages.length === 0) {
-            strip.innerHTML = '<span style="font-size: 12.5px; color: var(--text-main);">സ്കാൻ ചെയ്ത പേജുകൾ ഇവിടെ കാണാം...</span>';
-            return;
-        }
-
-        pages.forEach((p, idx) => {
-            const item = document.createElement('div');
-            item.className = 'thumb-item' + (idx === activeIdx ? ' active' : '');
-            item.id = `thumb-${idx}`;
-            item.onclick = () => selectPage(idx);
-
-            const img = document.createElement('img');
-            img.src = p.src;
-
-            const badge = document.createElement('span');
-            badge.className = 'thumb-badge';
-            badge.innerText = idx + 1;
-
-            const delBtn = document.createElement('button');
-            delBtn.className = 'thumb-del';
-            delBtn.innerText = '×';
-            delBtn.title = 'Remove page';
-            delBtn.onclick = (e) => {
-                e.stopPropagation();
-                removePage(idx);
-            };
-
-            item.appendChild(img);
-            item.appendChild(badge);
-            item.appendChild(delBtn);
-            strip.appendChild(item);
-        });
-
-        const activeThumb = document.getElementById(`thumb-${activeIdx}`);
-        if (activeThumb) {
-            activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        }
-    }
-
-    function navigatePage(step) {
-        const nextIdx = activeIdx + step;
-        if (nextIdx >= 0 && nextIdx < pages.length) {
-            selectPage(nextIdx);
-        }
-    }
-
-    function updateNavButtons() {
-        const prevBtn = document.getElementById('prev-page-btn');
-        const nextBtn = document.getElementById('next-page-btn');
-        const indicator = document.getElementById('page-indicator');
-
-        if (pages.length === 0 || activeIdx === -1) {
-            prevBtn.disabled = true;
-            nextBtn.disabled = true;
-            indicator.innerText = 'Page 0 of 0';
-        } else {
-            prevBtn.disabled = activeIdx <= 0;
-            nextBtn.disabled = activeIdx >= pages.length - 1;
-            indicator.innerText = `Page ${activeIdx + 1} of ${pages.length}`;
-        }
-    }
-
-    function removePage(idx) {
-        pages.splice(idx, 1);
-        if (pages.length === 0) {
-            activeIdx = -1;
-            document.getElementById('main-canvas').style.display = 'none';
-            document.getElementById('placeholder-msg').style.display = 'block';
-            document.getElementById('size-counter').innerText = '-- KB';
-            updateNavButtons();
-            renderThumbnails();
-        } else {
-            selectPage(Math.min(idx, pages.length - 1));
-        }
-    }
-
-    function selectPage(idx) {
-        if (idx < 0 || idx >= pages.length) return;
-        activeIdx = idx;
-        const p = pages[activeIdx];
-
-        document.getElementById('tilt-slider').value = p.tilt;
-        document.getElementById('tilt-label').innerText = p.tilt + '°';
-
-        document.getElementById('crop-slider').value = p.crop;
-        document.getElementById('crop-label').innerText = p.crop + '%';
-
-        updateNavButtons();
-        renderThumbnails();
-        renderActivePage();
-    }
-
-    function rotateActive(deg) {
-        if (activeIdx === -1) return;
-        pages[activeIdx].rotation = (pages[activeIdx].rotation + deg) % 360;
-        renderActivePage();
-    }
-
-    function updateTilt(val) {
-        if (activeIdx === -1) return;
-        pages[activeIdx].tilt = parseFloat(val);
-        document.getElementById('tilt-label').innerText = val + '°';
-        renderActivePage();
-    }
-
-    function updateCrop(val) {
-        if (activeIdx === -1) return;
-        pages[activeIdx].crop = parseInt(val);
-        document.getElementById('crop-label').innerText = val + '%';
-        renderActivePage();
-    }
-
-    function resetCurrentEdits() {
-        if (activeIdx === -1) return;
-        pages[activeIdx].rotation = 0;
-        pages[activeIdx].tilt = 0;
-        pages[activeIdx].crop = 0;
-        selectPage(activeIdx);
-    }
-
-    function onDpiChange() {
-        const dpi = parseInt(document.getElementById('dpi-select').value);
-        if (dpi <= 72) currentQuality = 0.60;
-        else if (dpi <= 150) currentQuality = 0.72;
-        else if (dpi <= 200) currentQuality = 0.80;
-        else if (dpi <= 300) currentQuality = 0.85;
-        else if (dpi <= 600) currentQuality = 0.92;
-        else currentQuality = 0.96;
-
-        updateEstimatedSize();
-    }
-
-    function drawPageToCanvas(pageObj, targetCanvas, scaleFactor = 1) {
-        const ctx = targetCanvas.getContext('2d');
-        const img = pageObj.img;
-        const isRot90 = Math.abs(pageObj.rotation) % 180 === 90;
-
-        const cropRatio = pageObj.crop / 100;
-        const sx = img.width * cropRatio;
-        const sy = img.height * cropRatio;
-        const sw = img.width * (1 - 2 * cropRatio);
-        const sh = img.height * (1 - 2 * cropRatio);
-
-        const baseW = isRot90 ? sh : sw;
-        const baseH = isRot90 ? sw : sh;
-
-        targetCanvas.width = Math.max(1, Math.round(baseW * scaleFactor));
-        targetCanvas.height = Math.max(1, Math.round(baseH * scaleFactor));
-
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
-
-        ctx.save();
-        ctx.translate(targetCanvas.width / 2, targetCanvas.height / 2);
-        ctx.rotate((pageObj.rotation + pageObj.tilt) * Math.PI / 180);
-        ctx.drawImage(
-            img,
-            sx, sy, sw, sh,
-            (-sw * scaleFactor) / 2,
-            (-sh * scaleFactor) / 2,
-            sw * scaleFactor,
-            sh * scaleFactor
-        );
-        ctx.restore();
-    }
-
-    function renderActivePage() {
-        if (activeIdx === -1) return;
-        const canvas = document.getElementById('main-canvas');
-        document.getElementById('placeholder-msg').style.display = 'none';
-        canvas.style.display = 'block';
-
-        drawPageToCanvas(pages[activeIdx], canvas, 1);
-        updateEstimatedSize();
-    }
-
-    function getByteSizeFromDataUrl(dataUrl) {
-        const base64Len = dataUrl.length - dataUrl.indexOf(',') - 1;
-        return Math.ceil((base64Len * 3) / 4);
-    }
-
-    function updateEstimatedSize() {
-        if (activeIdx === -1) return;
-        const dpi = parseInt(document.getElementById('dpi-select').value);
-        const scale = dpi / 300;
-        const tempCanvas = document.createElement('canvas');
-        drawPageToCanvas(pages[activeIdx], tempCanvas, scale);
-
-        const dataUrl = tempCanvas.toDataURL('image/jpeg', currentQuality);
-        const kb = getByteSizeFromDataUrl(dataUrl) / 1024;
-
-        document.getElementById('size-counter').innerText = kb > 1024
-            ? `${(kb / 1024).toFixed(2)} MB`
-            : `${kb.toFixed(1)} KB`;
-    }
-
-    function generateCompressedPageDataUrl(pageObj, maxBytesPerPage) {
-        const dpi = parseInt(document.getElementById('dpi-select').value);
-        let scale = dpi / 300;
-        let q = currentQuality;
-        const tempCanvas = document.createElement('canvas');
-
-        drawPageToCanvas(pageObj, tempCanvas, scale);
-        let dataUrl = tempCanvas.toDataURL('image/jpeg', q);
-
-        if (!maxBytesPerPage) return dataUrl;
-
-        while (getByteSizeFromDataUrl(dataUrl) > maxBytesPerPage && q > 0.15) {
-            q -= 0.08;
-            dataUrl = tempCanvas.toDataURL('image/jpeg', Math.max(0.15, q));
-        }
-
-        while (getByteSizeFromDataUrl(dataUrl) > maxBytesPerPage && scale > 0.2) {
-            scale *= 0.8;
-            drawPageToCanvas(pageObj, tempCanvas, scale);
-            dataUrl = tempCanvas.toDataURL('image/jpeg', Math.max(0.15, q));
-        }
-
-        return dataUrl;
-    }
-
-    function getTargetMaxBytes() {
-        const val = parseFloat(document.getElementById('target-size-input').value);
-        if (!val || val <= 0) return null;
-        const unit = document.getElementById('target-unit-select').value;
-        return unit === 'MB' ? val * 1024 * 1024 : val * 1024;
-    }
-
-    // Export Active Page as JPG
-    function exportAsJpg() {
-        if (activeIdx === -1) {
-            alert('ആദ്യം ഒരു പേജ് സ്കാൻ ചെയ്യുകയോ ആഡ് ചെയ്യുകയോ ചെയ്യുക!');
-            return;
-        }
-        const maxBytes = getTargetMaxBytes();
-        const dataUrl = generateCompressedPageDataUrl(pages[activeIdx], maxBytes);
-
-        const dpi = document.getElementById('dpi-select').value;
-        const paper = document.getElementById('paper-select').value;
-        const link = document.createElement('a');
-        link.download = `DiGiScanner_Page${activeIdx + 1}_${paper}_${dpi}dpi.jpg`;
-        link.href = dataUrl;
-        link.click();
-    }
-
-    // Build PDF object
-    function buildPdfDocument(pagesList) {
-        const { jsPDF } = window.jspdf;
-        const paper = document.getElementById('paper-select').value;
-        const formatMap = {
-            'A4': 'a4',
-            'Letter': 'letter',
-            'Legal': 'legal',
-            'ID': [85.6, 54],
-            'Auto': 'a4'
-        };
-        const pdfFormat = formatMap[paper] || 'a4';
-
-        const totalMaxBytes = getTargetMaxBytes();
-        const perPageMaxBytes = totalMaxBytes ? (totalMaxBytes * 0.90) / pagesList.length : null;
-
-        let pdf = null;
-
-        pagesList.forEach((p, idx) => {
-            const imgData = generateCompressedPageDataUrl(p, perPageMaxBytes);
-            const tempCanvas = document.createElement('canvas');
-            drawPageToCanvas(p, tempCanvas, 1);
-
-            const orientation = tempCanvas.width > tempCanvas.height ? 'l' : 'p';
-
-            if (idx === 0) {
-                pdf = new jsPDF({
-                    orientation: orientation,
-                    unit: 'mm',
-                    format: pdfFormat
-                });
-            } else {
-                pdf.addPage(pdfFormat, orientation);
-            }
-
-            const pageWidth = pdf.internal.pageSize.getWidth();
-            const pageHeight = pdf.internal.pageSize.getHeight();
-
-            const imgRatio = tempCanvas.width / tempCanvas.height;
-            const pageRatio = pageWidth / pageHeight;
-
-            let renderW = pageWidth;
-            let renderH = pageHeight;
-
-            if (imgRatio > pageRatio) {
-                renderH = pageWidth / imgRatio;
-            } else {
-                renderW = pageHeight * imgRatio;
-            }
-
-            const offsetX = (pageWidth - renderW) / 2;
-            const offsetY = (pageHeight - renderH) / 2;
-
-            pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderW, renderH);
-        });
-
-        return pdf;
-    }
-
-    // Export All Scanned Pages into a Single PDF
-    function exportAsPdf() {
-        if (pages.length === 0) {
-            alert('PDF ആക്കാൻ കുറഞ്ഞത് ഒരു പേജെങ്കിലും ചേർക്കുക!');
-            return;
-        }
-        const pdf = buildPdfDocument(pages);
-        const dpi = document.getElementById('dpi-select').value;
-        pdf.save(`DiGiScanner_Pro_${pages.length}Pages_${dpi}dpi.pdf`);
-    }
-
-    // Direct Print (Computer Default Printer OR Mobile Print App Share)
-    async function printPages(allPages = false) {
-        if (pages.length === 0 || activeIdx === -1) {
-            alert('പ്രിന്റ് ചെയ്യാൻ ആദ്യം ഒരു പേജ് സ്കാൻ ചെയ്യുകയോ ആഡ് ചെയ്യുകയോ ചെയ്യുക!');
-            return;
-        }
-
-        const targetPages = allPages ? pages : [pages[activeIdx]];
-        const mode = document.getElementById('print-mode-select').value;
-
-        // If Mobile Print App mode is chosen, use Web Share API to send PDF directly to Canon/Epson/HP Print App
-        if (mode === 'mobile_app') {
-            const selectedApp = document.getElementById('mobile-app-select').value;
-            const pdf = buildPdfDocument(targetPages);
-            const pdfBlob = pdf.output('blob');
-            const fileName = `DiGiPrint_${targetPages.length}P.pdf`;
-            const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
-
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                try {
-                    await navigator.share({
-                        files: [file],
-                        title: `Print via ${selectedApp}`,
-                        text: `Printing document using ${selectedApp}`
-                    });
-                    return;
-                } catch (err) {
-                    if (err.name !== 'AbortError') {
-                        triggerBrowserPrint(targetPages);
-                    }
-                    return;
-                }
-            } else {
-                alert(`${selectedApp} വഴി പ്രിന്റ് ചെയ്യാൻ ബ്രൗസർ പ്രിന്റ് / ഷെയർ മെനു തുറക്കുന്നു...`);
-                triggerBrowserPrint(targetPages);
-                return;
-            }
-        }
-
-        // Computer Default Printer Mode: clean full-page print dialog
-        triggerBrowserPrint(targetPages);
-    }
-
-    function triggerBrowserPrint(targetPages) {
-        const container = document.getElementById('print-sheet-container');
-        container.innerHTML = '';
-
-        targetPages.forEach(p => {
-            const tempCanvas = document.createElement('canvas');
-            drawPageToCanvas(p, tempCanvas, 1);
-            const imgEl = document.createElement('img');
-            imgEl.className = 'print-page-img';
-            imgEl.src = tempCanvas.toDataURL('image/jpeg', 0.95);
-            container.appendChild(imgEl);
-        });
-
-        setTimeout(() => {
-            window.print();
-        }, 200);
-    }
-
-    // Initialize saved printer settings on page load
-    loadDefaultPrinterPreference();
-</script>
-
-</body>
-</html>
+    <header class="
